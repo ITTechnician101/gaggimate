@@ -83,17 +83,27 @@ Serieller Log: `pio device monitor -e display` bzw. `-e controller`.
 Danach laufen Updates über die Web-UI des Displays (Einstellungen → Update). Das Display lädt die Firmware aus
 GitHub-Releases und flasht den Controller anschließend selbst über die BLE-Verbindung.
 
-Wichtig: Die Quelle ist fest in `src/display/plugins/WebUIPlugin.h` als `RELEASE_URL` hinterlegt und zeigt auf
-`jniebuhr/gaggimate`. Ein OTA-Update aus der Web-UI ersetzt die eigene Firmware also durch die offizielle.
+Die Quelle steht in `src/display/plugins/WebUIPlugin.h` als `RELEASE_URL`. Auf diesem Branch zeigt sie auf den
+eigenen Fork (`ITTechnician101/gaggimate`), upstream auf `jniebuhr/gaggimate`. Erst eine per USB geflashte Firmware
+aus diesem Branch zieht Updates aus dem Fork; eine offizielle Firmware holt weiter die offiziellen Releases.
 
-Für OTA mit eigenen Builds:
+Kanäle (Web-UI → Update-Kanal):
 
-1. `RELEASE_URL` auf `https://github.com/ITTechnician101/gaggimate/releases/` ändern (einmalig, per USB flashen).
-2. Release im eigenen Fork veröffentlichen: `bash scripts/release.sh nightly` (Git Bash, nutzt `gh`; Optionen mit `-h`).
-   Assets heißen wie upstream: `display-firmware.bin`, `display-filesystem.bin`, `board-firmware.bin`.
-3. In der Web-UI den Update-Kanal passend wählen (`latest` = neuestes reguläres Release, sonst Tag `nightly`).
+- `nightly` → Release mit Tag `nightly`; die Version kommt aus dessen `version.txt`.
+- `latest` → das als „Latest“ markierte Release (Tag muss Semver sein, z. B. `v1.9.0`).
 
-Bis dahin eigene Builds per USB flashen.
+Eigenen Build als OTA-Update veröffentlichen (Git Bash, nutzt `gh`; Node für die Web-UI nötig, sonst `--skip-web`
+nach manuellem `build_webui.sh`):
+
+```bash
+bash scripts/release.sh nightly        # baut alles, pusht Tag nightly auf origin, erstellt/ersetzt das Release
+```
+
+Assets heißen wie upstream: `display-firmware.bin`, `display-filesystem.bin`, `board-firmware.bin`, `version.txt`.
+Ein Update wird nur angeboten, wenn die Release-Version höher ist als die installierte – also vorher committen
+(die Version stammt aus `git describe`).
+
+Beim Merge von upstream auf Konflikte in dieser Zeile achten und den Fork-Wert behalten.
 
 ## Wo liegt was
 
