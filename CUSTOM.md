@@ -1,0 +1,142 @@
+# fionn-custom
+
+Eigener Branch auf Basis von [jniebuhr/gaggimate](https://github.com/jniebuhr/gaggimate).
+
+## Hardware
+
+| Teil | Modell | PlatformIO-Env |
+|---|---|---|
+| Controller | GaggiMate Pro Kit (Pro-PCB) | `controller` |
+| Display | LilyGo T-RGB 2.1" rund | `display` |
+| Maschine | Gaggia Classic Coffee (2001) | – |
+| Waage | Bookoo Themis Ultra (BLE) | – (Treiber `scales/bookoo.h` aus `esp-arduino-ble-scales`) |
+| Smart Home | Home Assistant über MQTT | – |
+
+Die Controller-Firmware erkennt die PCB-Revision (Pro Rev 1.0 / 1.1 / Lego) beim Start selbst über den Detect-Pin
+(`GaggiMateController::detectBoard()`), es gibt also kein eigenes Env für das Pro-PCB.
+
+## Git
+
+```powershell
+git remote -v                     # origin = eigener Fork, upstream = jniebuhr/gaggimate
+git fetch upstream
+git merge upstream/master         # auf fionn-custom
+```
+
+Eigene Funktionen möglichst als eigenes Plugin unter `src/display/plugins/` (siehe unten), damit Merges aus `upstream`
+konfliktarm bleiben. Änderungen an Upstream-Dateien auf die Registrierung in `Controller.cpp` beschränken.
+
+## Build
+
+Voraussetzung: PlatformIO Core (liegt unter `%USERPROFILE%\.platformio\penv\Scripts\pio.exe`, alternativ VS Code + PlatformIO).
+
+```powershell
+pio run -e controller -e display
+```
+
+Ergebnisse:
+
+- `.pio/build/controller/firmware.bin`
+- `.pio/build/display/firmware.bin`, `.pio/build/display/littlefs.bin` (nach `buildfs`)
+
+Der erste Build lädt Toolchain und Libraries und dauert ca. 8 Minuten.
+
+### Web-UI
+
+Die Web-Oberfläche (`web/`, Preact/Vite) wird in die Display-Firmware eingebettet. Fehlt sie, schreibt
+`scripts/embed_webui_pre.py` einen leeren Stub – die Firmware baut, aber die Weboberfläche ist leer.
+Für eine vollständige Firmware vorher einmal (Node.js + npm nötig, in Git Bash):
+
+```bash
+bash scripts/build_webui.sh
+```
+
+Das erzeugt `src/display/webassets/` (gitignored). Danach `pio run -e display` erneut.
+
+## Flashen
+
+### 1. Erstinstallation per USB
+
+Controller (Pro-PCB per USB-C am PC, Maschine vom Netz):
+
+```powershell
+pio run -e controller -t upload --upload-port COM5
+```
+
+Display (T-RGB per USB-C):
+
+```powershell
+pio run -e display -t upload --upload-port COM6
+pio run -e display -t uploadfs --upload-port COM6
+```
+
+`uploadfs` schreibt das LittleFS-Image mit den Seed-Profilen aus `data/p/`. Das nur bei der Erstinstallation
+ausführen – es überschreibt eigene Profile und die Shot-History.
+
+COM-Ports mit `pio device list` ermitteln. Wird das Board nicht erkannt: BOOT-Taste halten, RST kurz drücken,
+BOOT loslassen, dann erneut flashen.
+
+Serieller Log: `pio device monitor -e display` bzw. `-e controller`.
+
+### 2. Updates per OTA
+
+Danach laufen Updates über die Web-UI des Displays (Einstellungen → Update). Das Display lädt die Firmware aus
+GitHub-Releases und flasht den Controller anschließend selbst über die BLE-Verbindung.
+
+Wichtig: Die Quelle ist fest in `src/display/plugins/WebUIPlugin.h` als `RELEASE_URL` hinterlegt und zeigt auf
+`jniebuhr/gaggimate`. Ein OTA-Update aus der Web-UI ersetzt die eigene Firmware also durch die offizielle.
+
+Für OTA mit eigenen Builds:
+
+1. `RELEASE_URL` auf `https://github.com/ITTechnician101/gaggimate/releases/` ändern (einmalig, per USB flashen).
+2. Release im eigenen Fork veröffentlichen: `bash scripts/release.sh nightly` (Git Bash, nutzt `gh`; Optionen mit `-h`).
+   Assets heißen wie upstream: `display-firmware.bin`, `display-filesystem.bin`, `board-firmware.bin`.
+3. In der Web-UI den Update-Kanal passend wählen (`latest` = neuestes reguläres Release, sonst Tag `nightly`).
+
+Bis dahin eigene Builds per USB flashen.
+
+## Wo liegt was
+
+| Bereich | Ort |
+|---|---|
+| Profile (Verwaltung, Speicherung) | `src/display/core/ProfileManager.cpp`, `src/display/core/static_profiles.h`, `system_profiles.h` |
+| Seed-Profile (JSON, Dateisystem) | `data/p/*.json` |
+| Maschinenprofile (Boiler, Pumpe) | `src/display/core/MachineProfiles.cpp`, `MachineProfileStore.cpp` |
+| Brüh-/Dampf-/Mahlablauf | `src/display/core/process/` |
+| Druckregelung | `lib/NayrodPID/src/PressureController/`, PID + Autotune in `lib/NayrodPID/src/SimplePID`, `Autotune` |
+| Pumpe/Heizung (Controller-Seite) | `lib/GaggiMateController/src/peripherals/` (`DimmedPump`, `Heater`) |
+| PCB-Varianten, Pins | `lib/GaggiMateController/src/ControllerConfig.h` |
+| Controller ↔ Display (BLE, Protobuf) | `lib/NanoPbComm/` (`proto/gaggimate.proto`) |
+| BLE-Waage | `src/display/plugins/BLEScalePlugin.cpp` |
+| MQTT / Home Assistant | `src/display/plugins/MQTTPlugin.cpp` |
+| UI (Display) | `src/display/ui/` (`default/DefaultUI.cpp`, generierte EEZ-Screens in `default/eez/`) |
+| UI-Designprojekt | `eez-ui/gaggimate.eez-project` (EEZ Studio, erzeugt `src/display/ui/default/eez/`) |
+| Web-UI | `web/` |
+| OTA | `lib/OTA/`, `src/display/plugins/WebUIPlugin.cpp` |
+| Plugin-Registrierung | `src/display/core/Controller.cpp` |
+
+## Eigenes Plugin
+
+Plugins implementieren `Plugin` aus `src/display/core/Plugin.h`:
+
+```cpp
+// src/display/plugins/FionnPlugin.h
+#pragma once
+#include "../core/Plugin.h"
+
+class FionnPlugin : public Plugin {
+  public:
+    void setup(Controller *controller, PluginManager *pluginManager) override;
+    void loop() override;
+};
+```
+
+Registrierung in `src/display/core/Controller.cpp` neben den anderen:
+
+```cpp
+pluginManager->registerPlugin(new FionnPlugin());
+```
+
+Events anderer Komponenten kommen über `pluginManager->on("…", callback)`; Beispiele für genutzte Events in
+`MQTTPlugin.cpp` und `BLEScalePlugin.cpp`. Device-only-Plugins (Netzwerk/BLE) in den `#ifndef GAGGIMATE_SIM`-Block
+setzen und in `[env:display-sim]` per `build_src_filter` ausschließen, damit der Simulator weiter baut.
