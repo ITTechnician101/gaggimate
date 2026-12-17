@@ -1,0 +1,188 @@
+/* fionn-custom: "Espresso noir" look for the WebUI, matching the round display (FionnStyle.cpp).
+   Overrides the stock light/dark DaisyUI themes (coffee/nord stay as upstream) with higher specificity,
+   so style.css can follow upstream unchanged. Imported after style.css in index.jsx. */
+
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../node_modules/@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+/* ---- Noir (dark) ------------------------------------------------------------------------------- */
+html:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-base-100: #17130f;
+  --color-base-200: #100d0b;
+  --color-base-300: #0b0908;
+  --color-base-content: #ece5da;
+  --color-primary: #c9a66b;
+  --color-primary-content: #17120b;
+  --color-secondary: #93b4c6;
+  --color-secondary-content: #0e161b;
+  --color-accent: #d4835e;
+  --color-accent-content: #1b0f08;
+  --color-neutral: #26201b;
+  --color-neutral-content: #ddd5c9;
+  --color-info: #93b4c6;
+  --color-info-content: #0e161b;
+  --color-success: #9fb79b;
+  --color-success-content: #111a10;
+  --color-warning: #e3b25a;
+  --color-warning-content: #1d1405;
+  --color-error: #d9776a;
+  --color-error-content: #1e0b08;
+
+  --fionn-hairline: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+  --app-card-shadow: 0 0 0 1px var(--fionn-hairline), 0 30px 60px -40px rgb(0 0 0 / 0.75);
+  --app-glass-surface-bg: color-mix(in srgb, var(--color-base-100) 78%, transparent);
+  --app-glass-surface-border: var(--fionn-hairline);
+  --app-glass-surface-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.7);
+  --statistics-summary-border: var(--fionn-hairline);
+
+  --fionn-temp: #d4835e;
+  --fionn-temp-target: #8e4f33;
+  --fionn-pressure: #93b4c6;
+  --fionn-pressure-target: #56717f;
+  --fionn-flow: #9fb79b;
+  --fionn-flow-target: #5f735c;
+  --fionn-weight: #c9a66b;
+  --fionn-weight-target: #806640;
+}
+
+/* ---- Ivory (light) ----------------------------------------------------------------------------- */
+html:root[data-theme='light'],
+html:root:not([data-theme]) {
+  color-scheme: light;
+  --color-base-100: #fffdf9;
+  --color-base-200: #f5f0e8;
+  --color-base-300: #ebe3d7;
+  --color-base-content: #241d17;
+  --color-primary: #8f6d38;
+  --color-primary-content: #fffaf2;
+  --color-secondary: #4f7a93;
+  --color-secondary-content: #f4f9fc;
+  --color-accent: #b8603a;
+  --color-accent-content: #fff6f1;
+  --color-neutral: #2a231d;
+  --color-neutral-content: #f3ece2;
+  --color-info: #4f7a93;
+  --color-info-content: #f4f9fc;
+  --color-success: #5f7f5b;
+  --color-success-content: #f5faf4;
+  --color-warning: #b9822a;
+  --color-warning-content: #fffaf0;
+  --color-error: #b5524a;
+  --color-error-content: #fff5f3;
+
+  --fionn-hairline: color-mix(in srgb, var(--color-base-content) 9%, transparent);
+  --app-card-shadow: 0 0 0 1px var(--fionn-hairline), 0 24px 48px -36px rgb(60 40 20 / 0.35);
+  --app-glass-surface-border: var(--fionn-hairline);
+  --statistics-summary-border: var(--fionn-hairline);
+
+  --fionn-temp: #b8603a;
+  --fionn-temp-target: #e0a184;
+  --fionn-pressure: #4f7a93;
+  --fionn-pressure-target: #9db8c7;
+  --fionn-flow: #5f7f5b;
+  --fionn-flow-target: #a9bfa6;
+  --fionn-weight: #8f6d38;
+  --fionn-weight-target: #cbb48a;
+}
+
+/* ---- Shared shape + type ---------------------------------------------------------------------- */
+html:root[data-theme='dark'],
+html:root[data-theme='light'],
+html:root:not([data-theme]) {
+  --radius-selector: 2rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+
+  /* Analyzer + statistics charts use these: one palette across dashboard, analyzer and display. */
+  --analyzer-temp-text: var(--fionn-temp);
+  --analyzer-temp-anchor: var(--fionn-temp);
+  --analyzer-target-temp-text: var(--fionn-temp-target);
+  --analyzer-target-temp-anchor: var(--fionn-temp-target);
+  --analyzer-pressure-text: var(--fionn-pressure);
+  --analyzer-pressure-anchor: var(--fionn-pressure);
+  --analyzer-target-pressure-text: var(--fionn-pressure-target);
+  --analyzer-target-pressure-anchor: var(--fionn-pressure-target);
+  --analyzer-flow-text: var(--fionn-flow);
+  --analyzer-flow-anchor: var(--fionn-flow);
+  --analyzer-target-flow-text: var(--fionn-flow-target);
+  --analyzer-target-flow-anchor: var(--fionn-flow-target);
+  --analyzer-weight-text: var(--fionn-weight);
+  --analyzer-weight-anchor: var(--fionn-weight);
+}
+
+html:root {
+  --font-logo: 'Manrope Variable', sans-serif;
+}
+
+body {
+  font-family: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings:
+    'tnum' 1,
+    'cv01' 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.005em;
+}
+
+h1,
+h2,
+h3,
+.card-title {
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+/* Quiet, precise controls: hairline borders, no glossy depth. */
+.btn {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+}
+.btn-primary {
+  --btn-shadow: none;
+}
+.card,
+.app-card-surface {
+  border-color: var(--fionn-hairline);
+}
+.input,
+.select,
+.textarea {
+  border-color: var(--fionn-hairline);
+  background-color: color-mix(in srgb, var(--color-base-content) 3%, var(--color-base-100));
+}
+.input:focus,
+.input:focus-within,
+.select:focus,
+.textarea:focus {
+  outline-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}

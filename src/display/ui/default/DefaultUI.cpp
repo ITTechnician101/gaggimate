@@ -23,6 +23,7 @@
 
 #include <display/ui/default/eez/images.h>
 #include <display/ui/default/eez/ui.h>
+#include <display/ui/fionn/FionnStyle.h> // fionn-custom
 
 static EffectManager effect_mgr;
 
@@ -339,6 +340,7 @@ static bool pointerPressed() {
 
 void DefaultUI::loop() {
     const unsigned long now = ::millis();
+    fionn::refineActiveScreen(); // fionn-custom
     const unsigned long diff = now - lastRender;
 
     if (touchFlushHeld) {
@@ -578,11 +580,13 @@ void DefaultUI::onVolumetricDelete() {
 }
 
 void DefaultUI::setupPanel() {
+    fionn::applyPalette(); // fionn-custom
     ui_init();
     gaugeSetpointsInside = controller->areGaugeSetpointsInside();
     applyGaugeSetpointStyle(gaugeSetpointsInside);
     setupState();
     applyTheme();
+    fionn::refineAll(); // fionn-custom
     // First run boots straight into the welcome screen; it stays until the setup wizard finishes or is skipped
     welcomeActive = !controller->getSettings().isSetupDone();
     if (welcomeActive) {

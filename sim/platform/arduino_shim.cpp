@@ -8,6 +8,9 @@
 #include <ctime>
 #include <thread>
 #include <unistd.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 // Seed the host PRNG once at startup so esp_random() (and thus generated profile
 // IDs etc.) differs every run — otherwise rand() repeats the same sequence and
@@ -37,7 +40,11 @@ unsigned long micros(void) {
     return (unsigned long)std::chrono::duration_cast<std::chrono::microseconds>(now - g_start).count();
 }
 
+#ifdef __EMSCRIPTEN__ // browser build (sim/wasm): yield to the event loop instead of blocking the page
+void delay(uint32_t ms) { emscripten_sleep(ms); }
+#else
 void delay(uint32_t ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
+#endif
 void delayMicroseconds(uint32_t us) { std::this_thread::sleep_for(std::chrono::microseconds(us)); }
 void yield(void) { std::this_thread::yield(); }
 

@@ -1,4 +1,5 @@
 import './style.css';
+import './fionn.css'; // fionn-custom
 import { initializeTheme } from './utils/themeManager.js';
 import { I18nProvider } from '@lingui/react';
 import { activateLocale, i18n } from './i18n.js';

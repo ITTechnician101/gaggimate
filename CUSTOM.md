@@ -125,6 +125,41 @@ Beim Merge von upstream auf Konflikte in dieser Zeile achten und den Fork-Wert b
 | OTA | `lib/OTA/`, `src/display/plugins/WebUIPlugin.cpp` |
 | Plugin-Registrierung | `src/display/core/Controller.cpp` |
 
+## Design „Espresso noir“
+
+Display und Web-UI teilen eine Palette: warmes Schwarz, Elfenbein, Champagner als Akzent, Terrakotta für
+Temperatur, Stahlblau für Druck, Salbei für Fluss. Schrift überall Manrope.
+
+| Teil | Ort | Eingriff in Upstream-Dateien |
+|---|---|---|
+| Display-Palette, feinere Skalenstriche | `src/display/ui/fionn/FionnStyle.cpp` | 3 Aufrufe in `DefaultUI.cpp` (mit `// fionn-custom` markiert) |
+| Display-Schrift Manrope | `src/display/ui/fionn/fonts/`, erzeugt mit `scripts/fionn_fonts.py` | `lv_conf.h`: `FIONN_FONTS` (auf 0 = Original-Montserrat) |
+| Web-Themes (dunkel „Noir“, hell „Ivory“), Schrift | `web/src/fionn.css` | 1 Import in `web/src/index.jsx` |
+| Diagrammfarben Web | `web/src/fionn/palette.js` | `OverviewChart.jsx`, `ExtendedProfileChart.jsx` (Farbwerte ersetzt) |
+
+Die Themes „Coffee“ und „Nord“ der Web-UI bleiben wie upstream. Display-Schriften neu erzeugen (Node nötig):
+
+```powershell
+npm i --prefix C:\dev\_tools\fontgen lv_font_conv@1.5.2 @fontsource/manrope@5
+python scripts/fionn_fonts.py
+```
+
+## Vorschau im Browser
+
+Das runde Display läuft als echte Firmware (WebAssembly) im Browser, daneben die Web-UI mit simulierten
+Messwerten. Beide Simulationen laufen unabhängig voneinander.
+
+Einmalig: Emscripten-SDK (`C:\dev\_tools\emsdk`), `pio run -e display` und `bash scripts/build_webui.sh`.
+
+```powershell
+python sim/wasm/build.py
+npm install --prefix sim/wasm
+node sim/wasm/preview_server.mjs
+```
+
+Dann <http://localhost:8085/preview/> öffnen. Klick = Touch, Tasten 1/2 = Bezug-/Dampftaste,
+3–6/t/0 = Waage. Die Web-UI allein liegt unter <http://localhost:8085/>.
+
 ## Eigenes Plugin
 
 Plugins implementieren `Plugin` aus `src/display/core/Plugin.h`:

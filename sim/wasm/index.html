@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GaggiMate · Vorschau</title>
+  <style>
+    @font-face {
+      font-family: 'Manrope';
+      src: url(assets/manrope.woff2) format('woff2-variations');
+      font-weight: 200 800;
+    }
+    :root {
+      --bg: #0d0b0a;
+      --ink: #ece5da;
+      --muted: #8d857b;
+      --line: rgba(236, 229, 218, 0.09);
+      --gold: #c9a66b;
+      --gold-soft: rgba(201, 166, 107, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background:
+        radial-gradient(1200px 700px at 22% 30%, #1d1814 0%, transparent 60%),
+        radial-gradient(900px 600px at 85% 90%, #17130f 0%, transparent 65%),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'Manrope', system-ui, sans-serif;
+      font-feature-settings: 'tnum' 1;
+      -webkit-font-smoothing: antialiased;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100vh;
+    }
+    header, footer {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 28px 44px 0;
+    }
+    footer { padding: 0 44px 22px; color: var(--muted); font-size: 12px; letter-spacing: 0.02em; }
+    .brand { font-size: 13px; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; }
+    .brand span { color: var(--gold); }
+    .meta { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+    main {
+      display: grid; grid-template-columns: minmax(420px, 0.9fr) 1.1fr; gap: 56px;
+      align-items: center; padding: 24px 44px 28px; min-height: 0;
+    }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 30px; }
+
+    /* LilyGo T-RGB 2.1": 480 px round panel in a dark ring */
+    .device {
+      --d: min(480px, 40vw, 62vh);
+      width: calc(var(--d) + 44px); height: calc(var(--d) + 44px);
+      border-radius: 50%; padding: 22px; position: relative;
+      background: conic-gradient(from 210deg, #2b2723, #141210 22%, #34302b 48%, #121110 70%, #2b2723);
+      box-shadow:
+        0 40px 90px -30px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        inset 0 1px 1px rgba(255, 255, 255, 0.12),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.6);
+    }
+    .device::after {
+      content: ''; position: absolute; inset: 22px; border-radius: 50%; pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 6px 18px rgba(0, 0, 0, 0.55);
+      background: radial-gradient(120% 70% at 30% 0%, rgba(255, 255, 255, 0.06), transparent 45%);
+    }
+    canvas {
+      display: block; width: var(--d); height: var(--d); border-radius: 50%;
+      background: #000; cursor: pointer; outline: none; image-rendering: auto;
+    }
+    .loading {
+      position: absolute; inset: 22px; border-radius: 50%; display: grid; place-items: center;
+      color: var(--muted); font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase;
+      transition: opacity 0.6s ease;
+    }
+
+    .controls { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .label { color: var(--muted); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    button {
+      font: inherit; font-size: 13px; font-weight: 500; color: var(--ink);
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line);
+      padding: 9px 16px; border-radius: 999px; cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+    }
+    button:hover { border-color: rgba(201, 166, 107, 0.5); background: var(--gold-soft); }
+    button.primary { border-color: rgba(201, 166, 107, 0.55); color: var(--gold); }
+    button:active { transform: translateY(1px); }
+
+    .window {
+      height: min(820px, calc(100vh - 150px)); min-height: 480px;
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      background: #15120f; border: 1px solid var(--line);
+      box-shadow: 0 50px 100px -40px rgba(0, 0, 0, 0.85);
+    }
+    .bar {
+      display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+      border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px;
+    }
+    .dots { display: flex; gap: 7px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: #2c2824; }
+    .url {
+      flex: 1; text-align: center; letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.03); border-radius: 8px; padding: 5px 10px;
+    }
+    iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+
+    @media (max-width: 1100px) {
+      main { grid-template-columns: 1fr; }
+      .device { --d: min(420px, 80vw); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Gaggi<span>Mate</span></div>
+    <div class="meta">Gaggia Classic · Pro-PCB · T-RGB 2.1″ · Vorschau</div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="device">
+        <canvas id="canvas" width="480" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+        <div class="loading" id="loading">Startet …</div>
+      </div>
+
+      <div class="controls">
+        <div class="label">Maschine</div>
+        <div class="row">
+          <button class="primary" data-hold="Digit1">Bezug-Taste</button>
+          <button data-hold="Digit2">Dampf-Taste</button>
+        </div>
+        <div class="label">Bookoo-Waage</div>
+        <div class="row">
+          <button data-key="Digit3">Leer</button>
+          <button data-key="Digit5">18,0 g</button>
+          <button data-key="Digit6">20,5 g</button>
+          <button data-key="KeyT">Tara</button>
+          <button data-key="Digit0">Aus</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="window">
+      <div class="bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="url">gaggimate.local</div>
+        <div style="width: 44px"></div>
+      </div>
+      <iframe src="/" title="Web-Oberfläche"></iframe>
+    </section>
+  </main>
+
+  <footer>
+    <div>Display: echte Firmware als WebAssembly · Web: eingebettetes Bundle mit simulierten Messwerten</div>
+    <div>Klick = Touch · Tasten 1 / 2 = Maschinentasten</div>
+  </footer>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const keyCodes = { Digit0: 48, Digit1: 49, Digit2: 50, Digit3: 51, Digit4: 52, Digit5: 53, Digit6: 54, KeyT: 84 };
+
+    function sendKey(type, code) {
+      const key = code.startsWith('Digit') ? code.slice(5) : code.slice(3).toLowerCase();
+      const ev = new KeyboardEvent(type, { code, key, bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { get: () => keyCodes[code] });
+      Object.defineProperty(ev, 'which', { get: () => keyCodes[code] });
+      window.dispatchEvent(ev);
+    }
+    for (const b of document.querySelectorAll('[data-key]')) {
+      b.addEventListener('click', () => {
+        sendKey('keydown', b.dataset.key);
+        setTimeout(() => sendKey('keyup', b.dataset.key), 80);
+      });
+    }
+    // Machine buttons: held while the pointer is down, like the physical switch.
+    for (const b of document.querySelectorAll('[data-hold]')) {
+      const up = () => { if (b.dataset.down) { delete b.dataset.down; sendKey('keyup', b.dataset.hold); } };
+      b.addEventListener('pointerdown', () => { b.dataset.down = 1; sendKey('keydown', b.dataset.hold); });
+      b.addEventListener('pointerup', up);
+      b.addEventListener('pointerleave', up);
+    }
+
+    // Match the page: dark WebUI unless a theme was picked in this browser already.
+    try {
+      if (!localStorage.getItem('gaggimate-daisyui-theme')) localStorage.setItem('gaggimate-daisyui-theme', 'dark');
+    } catch {}
+
+    var Module = {
+      canvas,
+      // Boot like an installed machine (setup wizard done, German UI) instead of the first-run welcome screen.
+      preRun: [() => {
+        FS.mkdirTree('/sim_data/nvs');
+        FS.writeFile('/sim_data/nvs/controller.json', JSON.stringify({ setup_ok: '1' }));
+        FS.chdir('/');
+      }],
+      print: t => console.log(t),
+      printErr: t => console.warn(t),
+      onRuntimeInitialized() {
+        const l = document.getElementById('loading');
+        l.style.opacity = 0;
+        setTimeout(() => l.remove(), 700);
+      },
+    };
+  </script>
+  <script src="out/display.js"></script>
+</body>
+</html>

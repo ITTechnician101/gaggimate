@@ -3,27 +3,30 @@ import { Chart } from 'chart.js';
 import { ChartComponent } from './Chart';
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { fionnColor, withAlpha } from '../fionn/palette.js'; // fionn-custom
 
 const POINT_INTERVAL = 0.1; // s
 
 const skipped = (ctx, value) => (!ctx.p0.raw.target ? value : undefined);
 const pressureDatasetDefaults = {
-  borderColor: 'rgb(75, 192, 192)',
+  borderColor: () => fionnColor('--fionn-pressure', 'rgb(75, 192, 192)'), // fionn-custom
   tension: 0.4,
   cubicInterpolationMode: 'monotone',
   segment: {
-    borderColor: ctx => skipped(ctx, 'rgba(75, 192, 192, 0.6)'),
+    borderColor: ctx =>
+      skipped(ctx, withAlpha(fionnColor('--fionn-pressure', 'rgb(75, 192, 192)'), 0.6)),
     borderDash: ctx => skipped(ctx, [6, 6]),
   },
   spanGaps: true,
 };
 
 const flowDatasetDefaults = {
-  borderColor: 'rgb(255, 192, 192)',
+  borderColor: () => fionnColor('--fionn-flow', 'rgb(255, 192, 192)'), // fionn-custom
   tension: 0.4,
   cubicInterpolationMode: 'monotone',
   segment: {
-    borderColor: ctx => skipped(ctx, 'rgba(255, 192, 192, 0.6)'),
+    borderColor: ctx =>
+      skipped(ctx, withAlpha(fionnColor('--fionn-flow', 'rgb(255, 192, 192)'), 0.6)),
     borderDash: ctx => skipped(ctx, [6, 6]),
   },
   spanGaps: true,
@@ -262,7 +265,7 @@ function makeChartData(
       type: 'box',
       xMin: start + 0.1,
       xMax: end - 0.1,
-      backgroundColor: 'rgba(0,105,255,0.2)',
+      backgroundColor: withAlpha(fionnColor('--color-primary', '#0069ff'), 0.16), // fionn-custom
       borderColor: 'rgba(100, 100, 100, 0)',
     });
   }
@@ -292,8 +295,15 @@ function makeChartData(
             xAdjust: i === 0 ? -7 : 8, // tweak first label inward to compensate for y-axis padding
             yAdjust: 0,
             padding: { x: 4, y: 0 },
-            color: isDarkMode ? 'rgb(255,255,255)' : 'rgb(0,0,0)',
-            backgroundColor: isDarkMode ? 'rgba(22,33,50,0.75)' : 'rgba(255,255,255,0.75)',
+            // fionn-custom: phase labels in the theme's own surface/text colours
+            color: fionnColor(
+              '--color-base-content',
+              isDarkMode ? 'rgb(255,255,255)' : 'rgb(0,0,0)',
+            ),
+            backgroundColor: withAlpha(
+              fionnColor('--color-base-100', isDarkMode ? '#162132' : '#ffffff'),
+              0.85,
+            ),
             textAlign: 'start',
             font: {
               size: isSmall ? 9 : 11,

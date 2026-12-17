@@ -361,20 +361,26 @@
 
 /*Montserrat fonts with ASCII range and some symbols using bpp = 4
  *https://fonts.google.com/specimen/Montserrat*/
+/*fionn-custom: Manrope replaces the built-in Montserrat sizes the UI uses. The replacements keep the
+ *lv_font_montserrat_<size> symbol names (src/display/ui/fionn/fonts, scripts/fionn_fonts.py), so the
+ *generated EEZ screens stay untouched. Set FIONN_FONTS to 0 for the stock fonts.*/
+#ifndef FIONN_FONTS
+#define FIONN_FONTS 1
+#endif
 #define LV_FONT_MONTSERRAT_8 0
 #define LV_FONT_MONTSERRAT_10 0
 #define LV_FONT_MONTSERRAT_12 0
-#define LV_FONT_MONTSERRAT_14 1
-#define LV_FONT_MONTSERRAT_16 1
-#define LV_FONT_MONTSERRAT_18 1
-#define LV_FONT_MONTSERRAT_20 1
+#define LV_FONT_MONTSERRAT_14 !FIONN_FONTS
+#define LV_FONT_MONTSERRAT_16 !FIONN_FONTS
+#define LV_FONT_MONTSERRAT_18 !FIONN_FONTS
+#define LV_FONT_MONTSERRAT_20 !FIONN_FONTS
 #define LV_FONT_MONTSERRAT_22 0
-#define LV_FONT_MONTSERRAT_24 1
+#define LV_FONT_MONTSERRAT_24 !FIONN_FONTS
 #define LV_FONT_MONTSERRAT_26 0
 #define LV_FONT_MONTSERRAT_28 0
 #define LV_FONT_MONTSERRAT_30 0
 #define LV_FONT_MONTSERRAT_32 0
-#define LV_FONT_MONTSERRAT_34 1
+#define LV_FONT_MONTSERRAT_34 !FIONN_FONTS
 #define LV_FONT_MONTSERRAT_36 0
 #define LV_FONT_MONTSERRAT_38 0
 #define LV_FONT_MONTSERRAT_40 0
@@ -396,7 +402,14 @@
 /*Optionally declare custom fonts here.
  *You can use these fonts as default font too and they will be available globally.
  *E.g. #define LV_FONT_CUSTOM_DECLARE   LV_FONT_DECLARE(my_font_1) LV_FONT_DECLARE(my_font_2)*/
+#if FIONN_FONTS
+#define LV_FONT_CUSTOM_DECLARE                                                                                 \
+    LV_FONT_DECLARE(lv_font_montserrat_14) LV_FONT_DECLARE(lv_font_montserrat_16)                              \
+    LV_FONT_DECLARE(lv_font_montserrat_18) LV_FONT_DECLARE(lv_font_montserrat_20)                              \
+    LV_FONT_DECLARE(lv_font_montserrat_24) LV_FONT_DECLARE(lv_font_montserrat_34)
+#else
 #define LV_FONT_CUSTOM_DECLARE
+#endif
 
 /*Always set a default font*/
 #define LV_FONT_DEFAULT &lv_font_montserrat_14

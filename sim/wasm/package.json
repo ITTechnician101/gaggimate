@@ -1,0 +1,8 @@
+{
+  "name": "gaggimate-preview",
+  "private": true,
+  "type": "module",
+  "description": "Browser preview: round display (WebAssembly) next to the WebUI on a simulated backend",
+  "scripts": { "start": "node preview_server.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}

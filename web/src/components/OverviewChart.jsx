@@ -2,6 +2,7 @@ import { machine } from '../services/ApiService.js';
 import { Chart } from 'chart.js';
 import { ChartComponent } from './Chart.jsx';
 import { t } from '@lingui/core/macro';
+import { applyChartDefaults, fionnColor, withAlpha } from '../fionn/palette.js'; // fionn-custom
 
 // Global state to track phase transitions during brewing
 let phaseTransitions = [];
@@ -20,6 +21,7 @@ export const clearPhaseTransitions = () => {
 };
 
 function getChartData(data) {
+  applyChartDefaults(); // fionn-custom
   // Stabilize the end time by rounding to the nearest second to prevent jiggling
   let end = new Date();
   end.setMilliseconds(0); // Round to nearest second for stability
@@ -146,7 +148,7 @@ function getChartData(data) {
         type: 'line',
         xMin: transition.timestamp.toISOString(),
         xMax: transition.timestamp.toISOString(),
-        borderColor: '#22C55E', // Light green for all phase transitions
+        borderColor: withAlpha(fionnColor('--color-primary', '#22C55E'), 0.45), // fionn-custom: phase transitions
         borderWidth: 1, // Thinner line
         label: {
           display: true,
@@ -157,7 +159,7 @@ function getChartData(data) {
           yAdjust: 0,
           padding: { x: 6, y: 0 },
           color: 'rgb(255,255,255)',
-          backgroundColor: 'rgba(22,33,50,0.75)',
+          backgroundColor: 'rgba(14,12,10,0.78)',
           textAlign: 'start',
           font: {
             size: isSmall ? 9 : 11,
@@ -180,7 +182,7 @@ function getChartData(data) {
         type: 'line',
         xMin: brewStartTime.toISOString(),
         xMax: brewStartTime.toISOString(),
-        borderColor: '#10B981', // Keep the darker green for brew start
+        borderColor: fionnColor('--color-primary', '#10B981'), // fionn-custom: brew start
         borderWidth: 2, // Slightly thicker for brew start
         label: {
           display: true,
@@ -191,7 +193,7 @@ function getChartData(data) {
           yAdjust: 0,
           padding: { x: 6, y: 0 },
           color: 'rgb(255,255,255)',
-          backgroundColor: 'rgba(22,33,50,0.75)',
+          backgroundColor: 'rgba(14,12,10,0.78)',
           textAlign: 'start',
           font: {
             size: isSmall ? 9 : 11,
@@ -209,21 +211,21 @@ function getChartData(data) {
   const datasets = [
     {
       label: t`Current Temperature`,
-      borderColor: '#F0561D',
+      borderColor: fionnColor('--fionn-temp', '#F0561D'),
       pointStyle: false,
       data: data.map(i => ({ x: i.timestamp.toISOString(), y: i.currentTemperature })),
     },
     {
       label: t`Target Temperature`,
       fill: true,
-      borderColor: '#731F00',
+      borderColor: fionnColor('--fionn-temp-target', '#731F00'),
       borderDash: [6, 6],
       pointStyle: false,
       data: data.map(i => ({ x: i.timestamp.toISOString(), y: i.targetTemperature })),
     },
     {
       label: t`Current Pressure`,
-      borderColor: '#0066CC',
+      borderColor: fionnColor('--fionn-pressure', '#0066CC'),
       pointStyle: false,
       yAxisID: 'y1',
       data: data.map(i => ({ x: i.timestamp.toISOString(), y: i.currentPressure })),
@@ -231,7 +233,7 @@ function getChartData(data) {
     {
       label: t`Target Pressure`,
       fill: true,
-      borderColor: '#003366',
+      borderColor: fionnColor('--fionn-pressure-target', '#003366'),
       borderDash: [6, 6],
       pointStyle: false,
       yAxisID: 'y1',
@@ -239,7 +241,7 @@ function getChartData(data) {
     },
     {
       label: t`Current Flow`,
-      borderColor: '#63993D',
+      borderColor: fionnColor('--fionn-flow', '#63993D'),
       pointStyle: false,
       yAxisID: 'y1',
       data: data.map(i => ({ x: i.timestamp.toISOString(), y: i.currentFlow })),
@@ -248,7 +250,7 @@ function getChartData(data) {
   if (showWeights) {
     datasets.push({
       label: t`Current Weight`,
-      borderColor: '#8B5CF6',
+      borderColor: fionnColor('--fionn-weight', '#8B5CF6'),
       pointStyle: false,
       yAxisID: 'y2',
       data: data.map(i => ({ x: i.timestamp.toISOString(), y: i.currentWeight || 0 })),
@@ -256,7 +258,7 @@ function getChartData(data) {
     datasets.push({
       label: t`Target Weight`,
       fill: true,
-      borderColor: '#4C1D95',
+      borderColor: fionnColor('--fionn-weight-target', '#4C1D95'),
       borderDash: [6, 6],
       pointStyle: false,
       yAxisID: 'y2',
