@@ -90,13 +90,14 @@ aus diesem Branch zieht Updates aus dem Fork; eine offizielle Firmware holt weit
 Kanäle (Web-UI → Update-Kanal):
 
 - `nightly` → Release mit Tag `nightly`; die Version kommt aus dessen `version.txt`.
+  Ohne `--release-flags` baut das Skript mit `NIGHTLY_BUILD`: ohne Waage stoppt der Shot dann nach geschätztem Gewicht (virtuelle Waage).
 - `latest` → das als „Latest“ markierte Release (Tag muss Semver sein, z. B. `v1.9.0`).
 
 Eigenen Build als OTA-Update veröffentlichen (Git Bash, nutzt `gh`; Node für die Web-UI nötig, sonst `--skip-web`
 nach manuellem `build_webui.sh`):
 
 ```bash
-bash scripts/release.sh nightly        # baut alles, pusht Tag nightly auf origin, erstellt/ersetzt das Release
+bash scripts/release.sh --release-flags nightly   # baut alles, pusht Tag nightly auf origin, erstellt/ersetzt das Release
 ```
 
 Assets heißen wie upstream: `display-firmware.bin`, `display-filesystem.bin`, `board-firmware.bin`, `version.txt`.
