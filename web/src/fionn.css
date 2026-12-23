@@ -186,3 +186,8 @@ h3,
 ::selection {
   background: color-mix(in srgb, var(--color-primary) 35%, transparent);
 }
+
+/* Game Icons (fionn/icons.js) carry more padding and detail than Font Awesome: draw them a little larger. */
+svg[data-icon^='fionn-'] {
+  scale: 1.25;
+}
