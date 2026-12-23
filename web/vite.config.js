@@ -3,7 +3,6 @@ import preact from '@preact/preset-vite';
 import tailwindcss from '@tailwindcss/vite';
 import { lingui } from '@lingui/vite-plugin';
 import { execSync } from 'node:child_process';
-import { fionnIcons } from './src/fionn/vite-icons.js'; // fionn-custom
 
 // Same version string as the firmware, so an app web bundle maps to a firmware build.
 function bundleVersion() {
@@ -18,7 +17,6 @@ function bundleVersion() {
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [
-    fionnIcons(), // fionn-custom: Game Icons instead of Font Awesome
     // The Lingui macro (t, Trans, msg, plural) compiles messages at build time; the plugin compiles .po catalogs on import.
     preact({ babel: { plugins: ['@lingui/babel-plugin-lingui-macro'] } }),
     lingui(),

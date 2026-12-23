@@ -136,13 +136,7 @@ Temperatur, Stahlblau für Druck, Salbei für Fluss. Schrift überall Manrope.
 | Display-Palette, feinere Skalenstriche | `src/display/ui/fionn/FionnStyle.cpp` | 3 Aufrufe in `DefaultUI.cpp` (mit `// fionn-custom` markiert) |
 | Display-Schrift Manrope | `src/display/ui/fionn/fonts/`, erzeugt mit `scripts/fionn_fonts.py` | `lv_conf.h`: `FIONN_FONTS` (auf 0 = Original-Montserrat) |
 | Web-Themes (dunkel „Noir“, hell „Ivory“), Schrift | `web/src/fionn.css` | 1 Import in `web/src/index.jsx` |
-| Icons Display (Game Icons, WLAN/Bluetooth Phosphor Light) | `src/display/ui/fionn/icons/`, erzeugt mit `scripts/fionn_icons.py` | 1 Include in `eez/images.h` (`FIONN_ICONS` 0 = Original-Icons) |
-| Icons Web | `web/src/fionn/icons.js`, `web/src/fionn/vite-icons.js` (ersetzt einzelne Font-Awesome-Module beim Build) | `web/vite.config.js`, `iconRotation` in `web/src/pages/Home/utils.js` |
 | Diagrammfarben Web | `web/src/fionn/palette.js` | `OverviewChart.jsx`, `ExtendedProfileChart.jsx` (Farbwerte ersetzt) |
-
-Icons: [game-icons.net](https://game-icons.net) (CC BY 3.0, Namensnennung Pflicht) und Phosphor (MIT), siehe
-`src/display/ui/fionn/icons/NOTICE.md`. Anderes Motiv: Zuordnung oben in `scripts/fionn_icons.py` ändern, Skript und Builds
-neu laufen lassen. Schreibt EEZ Studio oder Upstream `images.h` neu, die Include-Zeile wieder einfügen.
 
 Die Themes „Coffee“ und „Nord“ der Web-UI bleiben wie upstream. Display-Schriften neu erzeugen (Node nötig):
 

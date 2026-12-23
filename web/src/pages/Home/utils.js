@@ -17,7 +17,7 @@ export const MODES = [
     id: 2,
     icon: faWind,
     labelMsg: msg({ message: 'Steam', context: 'machine mode' }),
-    iconRotation: 0, // fionn-custom: the steam icon is already upright
+    iconRotation: 90,
   },
   { id: 3, icon: faDroplet, labelMsg: msg({ message: 'Water', context: 'machine mode' }) },
   { id: 4, icon: faMortarPestle, labelMsg: msg({ message: 'Grind', context: 'machine mode' }) },

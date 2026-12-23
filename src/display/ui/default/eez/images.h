@@ -2,7 +2,6 @@
 #define EEZ_LVGL_UI_IMAGES_H
 
 #include <lvgl.h>
-#include "../../fionn/icons/fionn_icons.h" // fionn-custom: icon set
 
 #ifdef __cplusplus
 extern "C" {
